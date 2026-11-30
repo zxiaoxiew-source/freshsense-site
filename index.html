@@ -46,18 +46,28 @@ a { text-decoration: none; color: inherit; }
   position: fixed; inset: 0; z-index: 0;
   pointer-events: none; overflow: hidden;
 }
-/* 冰格阵列：统一尺寸冰块按网格规整排布，缓慢呼吸漂浮 */
-.ice-grid {
+/* 冰格阵列：两组相同网格首尾相接，整体缓慢上移，无缝循环 */
+.ice-scroll {
   position: absolute; inset: 0;
+  display: flex; flex-direction: column;
+  animation: iceScroll 80s linear infinite;
+  will-change: transform;
+}
+@keyframes iceScroll {
+  from { transform: translateY(0); }
+  to   { transform: translateY(-100vh); }   /* 恰好上移一组高度，衔接无缝 */
+}
+.ice-grid {
+  flex: none; height: 100vh;
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  grid-template-rows: repeat(3, 1fr);
+  grid-template-columns: repeat(6, 1fr);
+  grid-template-rows: repeat(4, 1fr);
   place-items: center;
 }
 /* 绿色冰块：斜置半透明，贴合冰箱主题 */
 .ice {
-  width: 170px; height: 124px;
-  border-radius: 22px;
+  width: 240px; height: 175px;
+  border-radius: 24px;
   --r: rotate(-12deg);
   transform: var(--r);
   border: 1.5px solid rgba(96, 190, 140, .30);
@@ -71,19 +81,7 @@ a { text-decoration: none; color: inherit; }
     inset 0 2px 0 rgba(255, 255, 255, .50),
     inset -3px -4px 12px rgba(76, 175, 127, .16),
     0 10px 26px rgba(76, 175, 127, .10);
-  animation: iceFloat 18s ease-in-out infinite;
 }
-@keyframes iceFloat {
-  0%, 100% { transform: var(--r) translate(0, 0); }
-  50%      { transform: var(--r) translate(18px, 16px); }
-}
-/* 位置规整、呼吸相位对角错峰 */
-.ice:nth-child(2), .ice:nth-child(4),
-.ice:nth-child(7), .ice:nth-child(9),
-.ice:nth-child(12) { animation-delay: -9s; }
-.ice:nth-child(3), .ice:nth-child(8) { animation-delay: -6s; }
-.ice:nth-child(5), .ice:nth-child(10) { animation-delay: -12s; }
-.ice:nth-child(6), .ice:nth-child(11) { animation-delay: -3s; }
 /* 柔和薄荷光晕：缓慢呼吸漂浮 */
 .glow {
   position: absolute; border-radius: 50%;
@@ -115,7 +113,7 @@ a { text-decoration: none; color: inherit; }
 .hero, .section, .footer { position: relative; z-index: 1; }
 /* 尊重系统「减少动效」偏好 */
 @media (prefers-reduced-motion: reduce) {
-  body, .glow, .leaf, .ice, .float-chip { animation: none !important; }
+  body, .ice-scroll, .glow, .leaf, .float-chip { animation: none !important; }
   html { scroll-behavior: auto; }
 }
 
@@ -402,10 +400,10 @@ body { transition: opacity .28s ease; }
   /* 窄屏两侧空间不足，气泡收回设备边角 */
   .chip-2 { left: 0; bottom: 12px; }
   .chip-3 { right: 0; bottom: 12px; }
-  /* 冰格阵列小屏改 3×2，冰块缩小 */
-  .ice-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
-  .ice:nth-child(n+7) { display: none; }
-  .ice { width: 112px; height: 84px; }
+  /* 冰格阵列小屏改 3 列×6 行，冰块缩小 */
+  .ice-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(6, 1fr); }
+  .ice:nth-child(n+18) { display: none; }
+  .ice { width: 120px; height: 90px; }
 }
 @media (max-width: 640px) {
   .nav-links a { display: none; }        /* 移动端隐藏锚点链接，保留品牌与语言切换 */
@@ -437,19 +435,19 @@ body { transition: opacity .28s ease; }
 
 <!-- ============ 动态背景纹理（纯 CSS 绘制） ============ -->
 <div class="bg-texture" aria-hidden="true">
-  <div class="ice-grid">
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
-    <span class="ice"></span>
+  <div class="ice-scroll">
+    <div class="ice-grid">
+      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
+      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
+      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
+      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
+    </div>
+    <div class="ice-grid">
+      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
+      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
+      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
+      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
+    </div>
   </div>
   <span class="glow g1"></span>
   <span class="glow g2"></span>
