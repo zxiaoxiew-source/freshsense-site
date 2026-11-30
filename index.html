@@ -60,15 +60,16 @@ a { text-decoration: none; color: inherit; }
 .ice-grid {
   flex: none; height: 100vh;
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
-  grid-template-rows: repeat(4, 1fr);
-  place-items: center;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  gap: 36px;                /* 四面统一的间隔 */
+  padding: 18px 36px;
 }
-/* 绿色冰块：斜置半透明，贴合冰箱主题 */
+/* 绿色冰块：斜置半透明，贴合冰箱主题，填满格子保证等距 */
 .ice {
-  width: 240px; height: 175px;
-  border-radius: 24px;
-  --r: rotate(-12deg);
+  width: 100%; height: 100%;
+  border-radius: 40px;
+  --r: rotate(-8deg);
   transform: var(--r);
   border: 1.5px solid rgba(96, 190, 140, .30);
   background: linear-gradient(
@@ -400,10 +401,9 @@ body { transition: opacity .28s ease; }
   /* 窄屏两侧空间不足，气泡收回设备边角 */
   .chip-2 { left: 0; bottom: 12px; }
   .chip-3 { right: 0; bottom: 12px; }
-  /* 冰格阵列小屏改 3 列×6 行，冰块缩小 */
-  .ice-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(6, 1fr); }
-  .ice:nth-child(n+18) { display: none; }
-  .ice { width: 120px; height: 90px; }
+  /* 冰格阵列小屏改 2 列×3 行，间隔同步缩小 */
+  .ice-grid { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(3, 1fr); gap: 18px; padding: 9px 18px; }
+  .ice { border-radius: 24px; }
 }
 @media (max-width: 640px) {
   .nav-links a { display: none; }        /* 移动端隐藏锚点链接，保留品牌与语言切换 */
@@ -439,12 +439,8 @@ body { transition: opacity .28s ease; }
     <div class="ice-grid">
       <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
       <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
-      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
-      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
     </div>
     <div class="ice-grid">
-      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
-      <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
       <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
       <span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span><span class="ice"></span>
     </div>
