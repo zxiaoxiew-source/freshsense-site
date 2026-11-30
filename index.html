@@ -46,24 +46,18 @@ a { text-decoration: none; color: inherit; }
   position: fixed; inset: 0; z-index: 0;
   pointer-events: none; overflow: hidden;
 }
-/* 斜向冰格纹理：淡绿斜条纹沿斜向缓慢滑动 */
-.bg-texture::before {
-  content: "";
-  position: absolute; inset: -60%;
-  background: repeating-linear-gradient(
-    -45deg,
-    rgba(76, 175, 127, .06) 0 34px,
-    transparent 34px 68px
-  );
-  animation: stripeSlide 40s linear infinite;
+/* 冰格阵列：统一尺寸冰块按网格规整排布，缓慢呼吸漂浮 */
+.ice-grid {
+  position: absolute; inset: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  grid-template-rows: repeat(3, 1fr);
+  place-items: center;
 }
-@keyframes stripeSlide {
-  to { transform: translate(-48px, -48px); }   /* 沿斜向平移一个周期，无缝循环 */
-}
-/* 绿色冰块：斜置半透明，贴合冰箱主题，缓慢漂浮 */
+/* 绿色冰块：斜置半透明，贴合冰箱主题 */
 .ice {
-  position: absolute;
-  border-radius: 20px;
+  width: 170px; height: 124px;
+  border-radius: 22px;
   --r: rotate(-12deg);
   transform: var(--r);
   border: 1.5px solid rgba(96, 190, 140, .30);
@@ -77,18 +71,19 @@ a { text-decoration: none; color: inherit; }
     inset 0 2px 0 rgba(255, 255, 255, .50),
     inset -3px -4px 12px rgba(76, 175, 127, .16),
     0 10px 26px rgba(76, 175, 127, .10);
-  animation: iceFloat 16s ease-in-out infinite;
+  animation: iceFloat 18s ease-in-out infinite;
 }
 @keyframes iceFloat {
   0%, 100% { transform: var(--r) translate(0, 0); }
-  50%      { transform: var(--r) translate(22px, 18px); }
+  50%      { transform: var(--r) translate(18px, 16px); }
 }
-.i1 { width: 160px; height: 118px; left: 5%;   top: 14%; }
-.i2 { width: 96px;  height: 76px;  left: 26%;  top: 48%; --r: rotate(9deg);   animation-delay: -5s; }
-.i3 { width: 128px; height: 96px;  left: 58%;  top: 8%;  --r: rotate(-8deg);  animation-delay: -9s; }
-.i4 { width: 110px; height: 84px;  right: 12%; top: 44%; --r: rotate(11deg);  animation-delay: -3s; }
-.i5 { width: 148px; height: 108px; right: 4%;  bottom: 10%; animation-delay: -12s; }
-.i6 { width: 84px;  height: 66px;  left: 12%;  bottom: 16%; --r: rotate(7deg); animation-delay: -8s; }
+/* 位置规整、呼吸相位对角错峰 */
+.ice:nth-child(2), .ice:nth-child(4),
+.ice:nth-child(7), .ice:nth-child(9),
+.ice:nth-child(12) { animation-delay: -9s; }
+.ice:nth-child(3), .ice:nth-child(8) { animation-delay: -6s; }
+.ice:nth-child(5), .ice:nth-child(10) { animation-delay: -12s; }
+.ice:nth-child(6), .ice:nth-child(11) { animation-delay: -3s; }
 /* 柔和薄荷光晕：缓慢呼吸漂浮 */
 .glow {
   position: absolute; border-radius: 50%;
@@ -120,7 +115,7 @@ a { text-decoration: none; color: inherit; }
 .hero, .section, .footer { position: relative; z-index: 1; }
 /* 尊重系统「减少动效」偏好 */
 @media (prefers-reduced-motion: reduce) {
-  body, .bg-texture::before, .glow, .leaf, .ice, .float-chip { animation: none !important; }
+  body, .glow, .leaf, .ice, .float-chip { animation: none !important; }
   html { scroll-behavior: auto; }
 }
 
@@ -407,6 +402,10 @@ body { transition: opacity .28s ease; }
   /* 窄屏两侧空间不足，气泡收回设备边角 */
   .chip-2 { left: 0; bottom: 12px; }
   .chip-3 { right: 0; bottom: 12px; }
+  /* 冰格阵列小屏改 3×2，冰块缩小 */
+  .ice-grid { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(2, 1fr); }
+  .ice:nth-child(n+7) { display: none; }
+  .ice { width: 112px; height: 84px; }
 }
 @media (max-width: 640px) {
   .nav-links a { display: none; }        /* 移动端隐藏锚点链接，保留品牌与语言切换 */
@@ -438,12 +437,20 @@ body { transition: opacity .28s ease; }
 
 <!-- ============ 动态背景纹理（纯 CSS 绘制） ============ -->
 <div class="bg-texture" aria-hidden="true">
-  <span class="ice i1"></span>
-  <span class="ice i2"></span>
-  <span class="ice i3"></span>
-  <span class="ice i4"></span>
-  <span class="ice i5"></span>
-  <span class="ice i6"></span>
+  <div class="ice-grid">
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+    <span class="ice"></span>
+  </div>
   <span class="glow g1"></span>
   <span class="glow g2"></span>
   <span class="glow g3"></span>
