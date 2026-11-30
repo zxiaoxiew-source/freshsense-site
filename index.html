@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>鲜知 FreshSense - 管好鲜食，少点浪费</title>
+<meta name="description" content="鲜知 FreshSense：轻量化家庭冰箱食材管理应用，手机 / iPad / 冰箱大屏多端联动。Manage Fresh Food, Less Waste.">
+<style>
+/* ================= 基础与变量 ================= */
+:root {
+  --primary: #4CAF7F;          /* 品牌薄荷绿 */
+  --primary-dark: #3E9468;     /* 深一档绿，hover 用 */
+  --primary-light: #E8F5EE;    /* 浅奶绿背景 */
+  --mint-pale: #F4FAF6;        /* 更浅的分区背景 */
+  --text: #2D3436;             /* 深灰主文字 */
+  --text-2: #6B7672;           /* 次级文字 */
+  --white: #FFFFFF;
+  --shadow: 0 10px 30px rgba(76, 175, 127, .10);
+  --shadow-lg: 0 18px 44px rgba(76, 175, 127, .16);
+  --radius: 22px;
+  --max: 1120px;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+    "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+  color: var(--text);
+  background-color: var(--white);
+  /* 极淡薄荷网点纹理，缓慢平移产生柔和流动感 */
+  background-image: radial-gradient(circle at 1px 1px, rgba(76,175,127,.09) 1px, transparent 1.4px);
+  background-size: 30px 30px;
+  animation: bgDrift 48s linear infinite;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+a { text-decoration: none; color: inherit; }
+.container { max-width: var(--max); margin: 0 auto; padding: 0 24px; }
+
+/* ================= 动态背景纹理（纯 CSS 绘制） ================= */
+@keyframes bgDrift {
+  from { background-position: 0 0; }
+  to   { background-position: 30px 60px; }
+}
+.bg-texture {
+  position: fixed; inset: 0; z-index: 0;
+  pointer-events: none; overflow: hidden;
+}
+/* 柔和薄荷光晕：缓慢呼吸漂浮 */
+.glow {
+  position: absolute; border-radius: 50%;
+  filter: blur(64px); opacity: .55;
+  animation: glowFloat 20s ease-in-out infinite;
+}
+.g1 { width: 440px; height: 440px; left: -10%; top: 6%;   background: rgba(124,201,162,.26); }
+.g2 { width: 380px; height: 380px; right: -8%; top: 40%;  background: rgba(76,175,127,.18); animation-delay: -7s; }
+.g3 { width: 320px; height: 320px; left: 34%; bottom: -12%; background: rgba(210,235,220,.55); animation-delay: -13s; }
+@keyframes glowFloat {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(28px, -24px) scale(1.09); }
+}
+/* 淡叶片缓缓上浮，呼应鲜食主题 */
+.leaf {
+  position: absolute; opacity: 0;
+  animation: leafUp 30s linear infinite;
+}
+.leaf.l1 { left: 8%;  font-size: 66px; animation-delay: -2s; }
+.leaf.l2 { left: 48%; font-size: 82px; animation-delay: -12s; }
+.leaf.l3 { left: 84%; font-size: 60px; animation-delay: -21s; }
+@keyframes leafUp {
+  0%   { transform: translateY(30vh) rotate(-10deg); opacity: 0; }
+  12%  { opacity: .085; }
+  88%  { opacity: .085; }
+  100% { transform: translateY(-110vh) rotate(14deg); opacity: 0; }
+}
+/* 内容层置于纹理之上 */
+.hero, .section, .footer { position: relative; z-index: 1; }
+/* 尊重系统「减少动效」偏好 */
+@media (prefers-reduced-motion: reduce) {
+  body, .glow, .leaf, .float-chip { animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* 语言切换淡入过渡 */
+body.fade { opacity: 0; }
+body { transition: opacity .28s ease; }
+
+/* ================= 通用组件 ================= */
+.btn {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 13px 30px; border-radius: 999px;
+  font-size: 15px; font-weight: 600; cursor: pointer;
+  border: none; transition: transform .22s ease, box-shadow .22s ease, background .22s ease;
+}
+.btn:hover { transform: translateY(-3px); }
+.btn-primary {
+  background: var(--primary); color: var(--white);
+  box-shadow: 0 8px 20px rgba(76, 175, 127, .30);
+}
+.btn-primary:hover { background: var(--primary-dark); box-shadow: 0 12px 26px rgba(76, 175, 127, .38); }
+.btn-ghost {
+  background: var(--white); color: var(--primary);
+  border: 1.5px solid #BFE3D1;
+}
+.btn-ghost:hover { border-color: var(--primary); background: var(--primary-light); }
+
+.tag {
+  display: inline-block; padding: 6px 16px; border-radius: 999px;
+  background: var(--primary-light); color: var(--primary);
+  font-size: 13px; font-weight: 600; letter-spacing: .5px;
+}
+.section { padding: 96px 0; }
+.section.alt { background: rgba(244, 250, 246, .76); }
+.section-head { text-align: center; max-width: 640px; margin: 0 auto 56px; }
+.section-head h2 { font-size: 32px; font-weight: 700; margin: 14px 0 10px; }
+.section-head p { color: var(--text-2); font-size: 15.5px; }
+
+/* ================= 导航栏 ================= */
+.nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(255,255,255,.88); backdrop-filter: blur(12px);
+  border-bottom: 1px solid rgba(76,175,127,.10);
+}
+.nav-inner {
+  max-width: var(--max); margin: 0 auto; padding: 16px 24px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 700; font-size: 19px; }
+.brand .logo {
+  width: 36px; height: 36px; border-radius: 12px;
+  background: linear-gradient(135deg, var(--primary), #7BC9A2);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 19px; box-shadow: var(--shadow);
+}
+.nav-links { display: flex; align-items: center; gap: 28px; }
+.nav-links a { font-size: 14.5px; color: var(--text-2); transition: color .2s; }
+.nav-links a:hover { color: var(--primary); }
+.lang-btn {
+  border: 1.5px solid #BFE3D1; background: var(--white);
+  color: var(--primary); font-size: 13.5px; font-weight: 600;
+  padding: 7px 16px; border-radius: 999px; cursor: pointer;
+  transition: background .2s, border-color .2s;
+}
+.lang-btn:hover { background: var(--primary-light); border-color: var(--primary); }
+
+/* ================= Hero ================= */
+.hero { padding: 72px 0 96px; background: linear-gradient(180deg, rgba(232,245,238,.88) 0%, rgba(255,255,255,.82) 88%); }
+/* 文案一排、设备另起一排，均居中，以展示清晰为先 */
+.hero-inner {
+  max-width: var(--max); margin: 0 auto; padding: 0 24px;
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center;
+}
+.hero .tag { font-size: 15px; padding: 8px 20px; }
+.hero h1 { font-size: 58px; line-height: 1.25; font-weight: 800; margin: 20px 0 16px; }
+.hero h1 .accent { color: var(--primary); }
+.hero .sub { color: var(--text-2); font-size: 20px; margin-bottom: 34px; }
+.hero-btns { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+
+/* 设备展示区：手机与 iPad 等高放大并排 */
+.hero-visual { position: relative; margin-top: 64px; }
+.device-stage {
+  display: flex; align-items: center; justify-content: center;
+  gap: clamp(28px, 5vw, 64px);
+}
+.device {
+  position: relative; flex: none; background: var(--white);
+  border-radius: 28px; box-shadow: var(--shadow-lg);
+  border: 6px solid var(--text); overflow: hidden;
+}
+/* 双端高度对齐，宽度按真实屏幕比例自动计算（手机 1:2.08 / iPad 1.44:1） */
+.device-phone { height: clamp(280px, 44vw, 470px); aspect-ratio: 1 / 2.08; }
+.device-pad   { height: clamp(280px, 44vw, 470px); aspect-ratio: 1.44 / 1; }
+.device-media {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  background: var(--mint-pale);
+}
+/* 可点击放大的设备 */
+.device[data-zoom] { transition: transform .25s ease; }
+.device[data-zoom]:hover { transform: translateY(-5px); }
+/* 漂浮小气泡装饰 */
+.float-chip {
+  position: absolute; background: var(--white); border-radius: 999px;
+  box-shadow: var(--shadow); padding: 8px 16px; font-size: 13px; font-weight: 600;
+  display: flex; align-items: center; gap: 7px; z-index: 3;
+  animation: floaty 4s ease-in-out infinite;
+}
+.chip-1 { top: -16px; left: 26%; }
+/* 「今晚试试蔬菜沙拉」气泡：移到手机左下方外侧，靠近设备底部 */
+.chip-2 {
+  bottom: 40px; left: clamp(-140px, -9vw, -40px);
+  white-space: nowrap; animation-delay: 1.6s;
+}
+/* 「已同步」气泡：移到 iPad 右下方外侧（红圈位置） */
+.chip-3 {
+  bottom: 20px; right: clamp(-100px, -6vw, -30px);
+  white-space: nowrap; animation-delay: .8s;
+}
+@keyframes floaty {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-9px); }
+}
+
+/* ================= 功能卡片 ================= */
+.grid-4 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 24px; }
+.card {
+  display: flex; align-items: center; gap: 24px;
+  background: var(--white); border-radius: var(--radius);
+  padding: 24px; box-shadow: var(--shadow);
+  border: 1px solid rgba(76,175,127,.08);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.section.alt .card { background: var(--white); }
+/* 真实产品截图：竖屏缩略，圆角裁切 */
+.card-shot {
+  flex: none; width: 148px; height: 296px;
+  border-radius: 16px; overflow: hidden;
+  background: var(--primary-light);
+  box-shadow: 0 6px 16px rgba(76,175,127,.10);
+}
+.card-shot img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center top;
+}
+/* 临期提醒弹窗居中，单独调整取景位置 */
+.card-shot.shot-expiry img { object-position: center center; }
+.card-body { flex: 1; min-width: 0; }
+.card .icon {
+  width: 48px; height: 48px; border-radius: 14px;
+  background: var(--primary-light); font-size: 24px;
+  display: flex; align-items: center; justify-content: center; margin-bottom: 14px;
+}
+.card h3 { font-size: 17.5px; font-weight: 700; margin-bottom: 8px; }
+.card p { color: var(--text-2); font-size: 14px; }
+
+/* ================= 多端适配 ================= */
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; }
+.device-card {
+  background: var(--white); border-radius: var(--radius);
+  box-shadow: var(--shadow); overflow: hidden;
+  border: 1px solid rgba(76,175,127,.08);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.device-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+.device-card .mock {
+  height: 170px; background: var(--primary-light);
+  display: flex; align-items: center; justify-content: center;
+}
+.device-card .mock .frame {
+  border: 4px solid var(--text); border-radius: 16px;
+  background: var(--white); box-shadow: 0 6px 14px rgba(76,175,127,.15);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  font-size: 34px;
+}
+.mock-mobile .frame { width: 74px; height: 130px; border-radius: 16px; }
+.mock-pad .frame { width: 150px; height: 112px; }
+.mock-fridge .frame { width: 190px; height: 112px; background: var(--mint-pale); }
+.device-card .info { padding: 24px 26px 28px; }
+.device-card h3 { font-size: 17.5px; font-weight: 700; margin-bottom: 6px; }
+.device-card .role {
+  display: inline-block; font-size: 12.5px; font-weight: 600;
+  color: var(--primary); background: var(--primary-light);
+  padding: 3px 12px; border-radius: 999px; margin-bottom: 10px;
+}
+.device-card p { color: var(--text-2); font-size: 14px; }
+
+/* ================= 产品价值 ================= */
+.value-list { display: flex; flex-direction: column; gap: 18px; max-width: 860px; margin: 0 auto; }
+.value-item {
+  display: flex; gap: 24px; align-items: center;
+  background: var(--white); border-radius: var(--radius);
+  padding: 22px 26px; box-shadow: var(--shadow);
+  border: 1px solid rgba(76,175,127,.08);
+  transition: transform .25s ease, box-shadow .25s ease;
+}
+.value-item:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
+.value-item .v-icon {
+  flex: none; width: 52px; height: 52px; border-radius: 50%;
+  background: var(--primary-light); font-size: 24px;
+  display: flex; align-items: center; justify-content: center;
+}
+.value-copy { flex: 1; min-width: 0; }
+.value-item h3 { font-size: 17.5px; font-weight: 700; margin-bottom: 4px; }
+.value-item p { color: var(--text-2); font-size: 14.5px; }
+/* 价值配图：统一尺寸容器、完整展示、可点击放大 */
+.value-shot {
+  flex: none; width: 232px; height: 158px; padding: 8px;
+  border-radius: 16px; background: var(--primary-light);
+  box-shadow: 0 6px 16px rgba(76,175,127,.10);
+  transition: transform .25s ease;
+}
+.value-shot:hover { transform: scale(1.02); }
+.value-shot img {
+  display: block; width: 100%; height: 100%;
+  object-fit: contain; border-radius: 10px;
+}
+
+/* ================= CTA ================= */
+.cta-box {
+  max-width: 760px; margin: 0 auto; text-align: center;
+  background: linear-gradient(135deg, var(--primary) 0%, #6FBD97 100%);
+  border-radius: 28px; padding: 64px 40px;
+  color: var(--white); box-shadow: var(--shadow-lg);
+}
+.cta-box h2 { font-size: 30px; font-weight: 800; margin-bottom: 12px; }
+.cta-box p { opacity: .92; font-size: 15.5px; margin-bottom: 32px; }
+.cta-btns { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; }
+.cta-btns .btn-white { background: var(--white); color: var(--primary); }
+.cta-btns .btn-white:hover { background: #F0FAF4; }
+.cta-btns .btn-line {
+  background: transparent; color: var(--white);
+  border: 1.5px solid rgba(255,255,255,.65);
+}
+.cta-btns .btn-line:hover { border-color: var(--white); background: rgba(255,255,255,.12); }
+.cta-note { margin-top: 22px; font-size: 12.5px; opacity: .75; }
+
+/* ================= 页脚 ================= */
+.footer { background: #1F2823; color: #9AA69E; padding: 44px 0; }
+.footer-inner {
+  max-width: var(--max); margin: 0 auto; padding: 0 24px;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+}
+.footer .f-brand { display: flex; align-items: center; gap: 9px; color: #DCE7DF; font-weight: 700; }
+.footer .f-brand .logo-sm {
+  width: 30px; height: 30px; border-radius: 10px; font-size: 16px;
+  background: var(--primary); display: flex; align-items: center; justify-content: center;
+}
+.footer small { font-size: 13px; }
+
+/* ================= 灯箱：点击放大超清查看 ================= */
+[data-zoom] { cursor: zoom-in; }
+.card-shot { transition: transform .25s ease; }
+.card-shot:hover { transform: scale(1.02); }
+.lightbox {
+  position: fixed; inset: 0; z-index: 999;
+  background: rgba(23, 34, 28, .90);
+  display: none; align-items: center; justify-content: center;
+  padding: 32px;
+}
+.lightbox.open { display: flex; }
+.lightbox-body img,
+.lightbox-body video {
+  display: block; max-width: min(94vw, 980px); max-height: 88vh;
+  width: auto; height: auto;
+  border-radius: 18px; background: var(--white);
+  box-shadow: 0 30px 80px rgba(0,0,0,.45);
+}
+.lb-close {
+  position: absolute; top: 20px; right: 24px;
+  width: 46px; height: 46px; border-radius: 50%;
+  border: none; background: rgba(255,255,255,.92); color: var(--text);
+  font-size: 18px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  transition: transform .2s ease, background .2s ease;
+}
+.lb-close:hover { background: var(--white); transform: scale(1.08); }
+
+/* ================= 响应式 ================= */
+@media (max-width: 960px) {
+  .hero h1 { font-size: 44px; }
+  .hero .sub { font-size: 18px; }
+  /* 窄屏两侧空间不足，气泡收回设备边角 */
+  .chip-2 { left: 0; bottom: 12px; }
+  .chip-3 { right: 0; bottom: 12px; }
+}
+@media (max-width: 640px) {
+  .nav-links a { display: none; }        /* 移动端隐藏锚点链接，保留品牌与语言切换 */
+  .section { padding: 64px 0; }
+  .hero { padding: 48px 0 72px; }
+  .hero h1 { font-size: 34px; }
+  .hero .sub { font-size: 17px; }
+  .hero-visual { margin-top: 44px; }
+  /* 小屏双端上下堆叠，宽度撑满保证清晰 */
+  .device-stage { flex-direction: column; gap: 24px; }
+  .device-phone { height: auto; width: 54%; max-width: 230px; }
+  .device-pad { height: auto; width: 94%; max-width: 380px; }
+  .chip-1 { top: -14px; right: 0; left: auto; }
+  .chip-2, .chip-3 { display: none; }
+  .grid-4, .grid-3 { grid-template-columns: 1fr; }
+  /* 功能卡片：居中截图 + 下方说明 */
+  .card { flex-direction: column; align-items: stretch; gap: 18px; padding: 24px; }
+  .card-shot { width: 150px; height: 300px; align-self: center; }
+  /* 价值板块：文字在上、配图在下 */
+  .value-item { flex-direction: column; align-items: stretch; gap: 16px; padding: 22px; }
+  .value-shot { width: 100%; max-width: 330px; height: 190px; align-self: center; }
+  .section-head h2 { font-size: 26px; }
+  .cta-box { padding: 48px 24px; }
+  .cta-box h2 { font-size: 24px; }
+}
+</style>
+</head>
+<body>
+
+<!-- ============ 动态背景纹理（纯 CSS 绘制） ============ -->
+<div class="bg-texture" aria-hidden="true">
+  <span class="glow g1"></span>
+  <span class="glow g2"></span>
+  <span class="glow g3"></span>
+  <span class="leaf l1">🌿</span>
+  <span class="leaf l2">🍃</span>
+  <span class="leaf l3">🥬</span>
+</div>
+
+<!-- ============ 导航栏 ============ -->
+<nav class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="#top">
+      <span class="logo">🥬</span>
+      <span data-i18n="brand">鲜知 FreshSense</span>
+    </a>
+    <div class="nav-links">
+      <a href="#features" data-i18n="nav_features">功能</a>
+      <a href="#devices" data-i18n="nav_devices">多端</a>
+      <a href="#value" data-i18n="nav_value">价值</a>
+      <button class="lang-btn" id="langBtn" onclick="toggleLang()">EN</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ Hero 首屏 ============ -->
+<header class="hero" id="top">
+  <div class="hero-inner">
+    <div class="hero-copy">
+      <span class="tag" data-i18n="hero_tag">家庭冰箱食材管理</span>
+      <h1 data-i18n="hero_title">管好鲜食，<span class="accent">少点浪费</span></h1>
+      <p class="sub" data-i18n="hero_sub">轻量化家庭冰箱食材管理应用 · 手机 / iPad / 冰箱大屏多端联动</p>
+      <div class="hero-btns">
+        <a class="btn btn-primary" href="https://tartalr818339.github.io/fridge3.0/" target="_blank" rel="noopener">
+          <span data-i18n="hero_try">立即体验手机端APP</span> 📱
+        </a>
+        <a class="btn btn-ghost" href="https://tartalr818339.github.io/fridge-screen/" target="_blank" rel="noopener">
+          <span data-i18n="hero_repo">立即体验iPad端</span> 🖥️
+        </a>
+      </div>
+    </div>
+
+    <!-- 产品展示区：手机内嵌 3.0 交互动图，iPad 内嵌真实原型录屏，均可点击放大查看 -->
+    <div class="hero-visual">
+      <div class="float-chip chip-1">🔔 <span data-i18n="chip_alert">牛奶还有 2 天到期</span></div>
+      <div class="float-chip chip-2">🥗 <span data-i18n="chip_recipe">今晚试试蔬菜沙拉</span></div>
+      <div class="float-chip chip-3">✅ <span data-i18n="chip_sync">已同步</span></div>
+
+      <div class="device-stage">
+        <div class="device device-phone" data-zoom="img" data-src="assets/app-demo.gif" data-alt="鲜知 3.0 APP 交互演示动图">
+          <img class="device-media" src="assets/app-demo.gif" alt="鲜知 3.0 APP 交互演示动图：临期提醒、分区库存、食谱等页面切换">
+        </div>
+        <div class="device device-pad" data-zoom="video" data-src="assets/demo-ipad-screen.mp4" data-poster="assets/demo-ipad-screen.jpg">
+          <video class="device-media"
+                 src="assets/demo-ipad-screen.mp4"
+                 poster="assets/demo-ipad-screen.jpg"
+                 autoplay muted loop playsinline preload="auto"></video>
+        </div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<!-- ============ 核心功能 ============ -->
+<section class="section" id="features">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag" data-i18n="features_tag">核心功能</span>
+      <h2 data-i18n="features_title">让食材管理更简单</h2>
+      <p data-i18n="features_sub">四个核心能力，覆盖食材从入库到消耗的完整流程</p>
+    </div>
+    <div class="grid-4">
+      <div class="card">
+        <div class="card-shot shot-expiry" data-zoom="img" data-src="assets/feature-expiry.png" data-alt="今日临期提醒弹窗：优先食用清单">
+          <img src="assets/feature-expiry.png" alt="今日临期提醒弹窗：优先食用清单" loading="lazy" decoding="async">
+        </div>
+        <div class="card-body">
+          <div class="icon">⏰</div>
+          <h3 data-i18n="f1_title">智能临期提醒</h3>
+          <p data-i18n="f1_desc">分级展示临期食材，主动推送「优先吃」提醒，不用自己记保质期</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-shot" data-zoom="img" data-src="assets/feature-zones.png" data-alt="按冰箱分区展示的库存清单">
+          <img src="assets/feature-zones.png" alt="按冰箱分区展示的库存清单" loading="lazy" decoding="async">
+        </div>
+        <div class="card-body">
+          <div class="icon">🧊</div>
+          <h3 data-i18n="f2_title">分区库存可视化</h3>
+          <p data-i18n="f2_desc">按冰箱分区展示库存，食材位置一目了然，不用翻找</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-shot" data-zoom="img" data-src="assets/feature-recipes.png" data-alt="基于临期食材的今日食谱推荐">
+          <img src="assets/feature-recipes.png" alt="基于临期食材的今日食谱推荐" loading="lazy" decoding="async">
+        </div>
+        <div class="card-body">
+          <div class="icon">🍳</div>
+          <h3 data-i18n="f3_title">临期菜谱推荐</h3>
+          <p data-i18n="f3_desc">基于临期食材推荐菜谱，直接指导消耗，减少浪费</p>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-shot" data-zoom="img" data-src="assets/feature-sync.png" data-alt="冰箱屏连接状态与多端同步设置">
+          <img src="assets/feature-sync.png" alt="冰箱屏连接状态与多端同步设置" loading="lazy" decoding="async">
+        </div>
+        <div class="card-body">
+          <div class="icon">🔄</div>
+          <h3 data-i18n="f4_title">多端数据同步</h3>
+          <p data-i18n="f4_desc">手机录入、大屏查看，全家共享食材状态，数据实时同步</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 多端适配 ============ -->
+<section class="section alt" id="devices">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag" data-i18n="devices_tag">多端适配</span>
+      <h2 data-i18n="devices_title">一台冰箱，三种打开方式</h2>
+      <p data-i18n="devices_sub">不同设备各司其职，覆盖家庭每个使用场景</p>
+    </div>
+    <div class="grid-3">
+      <div class="device-card">
+        <div class="mock mock-mobile"><div class="frame">📱</div></div>
+        <div class="info">
+          <h3 data-i18n="d1_title">手机 Mobile</h3>
+          <span class="role" data-i18n="d1_role">随时录入</span>
+          <p data-i18n="d1_desc">买菜回家随手录入，出门前快速查看，掌上管理一切食材</p>
+        </div>
+      </div>
+      <div class="device-card">
+        <div class="mock mock-pad"><div class="frame">🖥️</div></div>
+        <div class="info">
+          <h3 data-i18n="d2_title">iPad 大屏</h3>
+          <span class="role" data-i18n="d2_role">看菜谱</span>
+          <p data-i18n="d2_desc">大屏浏览临期菜谱与库存全貌，烹饪时当厨房指南使用</p>
+        </div>
+      </div>
+      <div class="device-card">
+        <div class="mock mock-fridge"><div class="frame">🧊</div></div>
+        <div class="info">
+          <h3 data-i18n="d3_title">冰箱显示屏</h3>
+          <span class="role" data-i18n="d3_role">开门即见</span>
+          <p data-i18n="d3_desc">冰箱大屏开门即见库存状态，拿什么、先吃什么一眼清楚</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 产品价值 ============ -->
+<section class="section" id="value">
+  <div class="container">
+    <div class="section-head">
+      <span class="tag" data-i18n="value_tag">产品价值</span>
+      <h2 data-i18n="value_title">为什么选择 FreshSense</h2>
+      <p data-i18n="value_sub">面向真实家庭场景设计的三大核心价值</p>
+    </div>
+    <div class="value-list">
+      <div class="value-item">
+        <div class="v-icon">🪶</div>
+        <div class="value-copy">
+          <h3 data-i18n="v1_title">低负担</h3>
+          <p data-i18n="v1_desc">不用更换冰箱，不用复杂学习，上手即用</p>
+        </div>
+        <div class="value-shot" data-zoom="img" data-src="assets/value-easy.png" data-alt="新用户实操引导：跟随提示即可完成探索">
+          <img src="assets/value-easy.png" alt="新用户实操引导：跟随提示即可完成探索" loading="lazy" decoding="async">
+        </div>
+      </div>
+      <div class="value-item">
+        <div class="v-icon">🌱</div>
+        <div class="value-copy">
+          <h3 data-i18n="v2_title">少浪费</h3>
+          <p data-i18n="v2_desc">主动提醒 + 菜谱引导，真正减少食材过期浪费</p>
+        </div>
+        <div class="value-shot" data-zoom="img" data-src="assets/value-waste.png" data-alt="临期食材清单：按紧急程度排序，越靠前越该先吃">
+          <img src="assets/value-waste.png" alt="临期食材清单：按紧急程度排序，越靠前越该先吃" loading="lazy" decoding="async">
+        </div>
+      </div>
+      <div class="value-item">
+        <div class="v-icon">👨‍👩‍👧</div>
+        <div class="value-copy">
+          <h3 data-i18n="v3_title">全家可用</h3>
+          <p data-i18n="v3_desc">多人共享数据，家庭食材管理不再是一个人的事</p>
+        </div>
+        <div class="value-shot" data-zoom="img" data-src="assets/value-family.png" data-alt="碰一碰与二维码同步：全家共享食材数据">
+          <img src="assets/value-family.png" alt="碰一碰与二维码同步：全家共享食材数据" loading="lazy" decoding="async">
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CTA 体验区 ============ -->
+<section class="section alt">
+  <div class="container">
+    <div class="cta-box">
+      <h2 data-i18n="cta_title">现在，打开你的智能冰箱生活</h2>
+      <p data-i18n="cta_sub">立即在线体验 FreshSense，感受多端联动的食材管理</p>
+      <div class="cta-btns">
+        <a class="btn btn-white" href="https://zxiaoxiew-source.github.io/fridge/" target="_blank" rel="noopener" data-i18n="cta_demo">产品详情展示</a>
+        <a class="btn btn-line" href="https://tartalr818339.github.io/fridge3.0/" target="_blank" rel="noopener">📱 <span data-i18n="cta_mobile">手机端 APP 体验</span></a>
+        <a class="btn btn-line" href="https://tartalr818339.github.io/fridge-screen/" target="_blank" rel="noopener">🖥️ <span data-i18n="cta_pad">iPad 端屏幕体验</span></a>
+      </div>
+      <div class="cta-note" data-i18n="cta_note">课程设计项目 / Course Design Project</div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 页脚 ============ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="f-brand"><span class="logo-sm">🥬</span> 鲜知 FreshSense</div>
+    <small data-i18n="footer_copy">© 2026 鲜知 FreshSense · 课程设计项目 · 用心管理每一份鲜食</small>
+  </div>
+</footer>
+
+<!-- ============ 灯箱：图片 / 视频放大超清查看 ============ -->
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="内容放大查看">
+  <button class="lb-close" id="lbClose" type="button" aria-label="关闭">✕</button>
+  <div class="lightbox-body" id="lightboxBody"></div>
+</div>
+
+<script>
+/* ================= 双语文案字典 ================= */
+const I18N = {
+  zh: {
+    brand: "鲜知 FreshSense",
+    nav_features: "功能", nav_devices: "多端", nav_value: "价值",
+    hero_tag: "家庭冰箱食材管理",
+    hero_title: "管好鲜食，<span class='accent'>少点浪费</span>",
+    hero_sub: "轻量化家庭冰箱食材管理应用 · 手机 / iPad / 冰箱大屏多端联动",
+    hero_try: "立即体验手机端APP", hero_repo: "立即体验iPad端",
+    chip_alert: "牛奶还有 2 天到期", chip_recipe: "今晚试试蔬菜沙拉", chip_sync: "已同步",
+    features_tag: "核心功能", features_title: "让食材管理更简单",
+    features_sub: "四个核心能力，覆盖食材从入库到消耗的完整流程",
+    f1_title: "智能临期提醒", f1_desc: "分级展示临期食材，主动推送「优先吃」提醒，不用自己记保质期",
+    f2_title: "分区库存可视化", f2_desc: "按冰箱分区展示库存，食材位置一目了然，不用翻找",
+    f3_title: "临期菜谱推荐", f3_desc: "基于临期食材推荐菜谱，直接指导消耗，减少浪费",
+    f4_title: "多端数据同步", f4_desc: "手机录入、大屏查看，全家共享食材状态，数据实时同步",
+    devices_tag: "多端适配", devices_title: "一台冰箱，三种打开方式",
+    devices_sub: "不同设备各司其职，覆盖家庭每个使用场景",
+    d1_title: "手机 Mobile", d1_role: "随时录入",
+    d1_desc: "买菜回家随手录入，出门前快速查看，掌上管理一切食材",
+    d2_title: "iPad 大屏", d2_role: "看菜谱",
+    d2_desc: "大屏浏览临期菜谱与库存全貌，烹饪时当厨房指南使用",
+    d3_title: "冰箱显示屏", d3_role: "开门即见",
+    d3_desc: "冰箱大屏开门即见库存状态，拿什么、先吃什么一眼清楚",
+    value_tag: "产品价值", value_title: "为什么选择 FreshSense",
+    value_sub: "面向真实家庭场景设计的三大核心价值",
+    v1_title: "低负担", v1_desc: "不用更换冰箱，不用复杂学习，上手即用",
+    v2_title: "少浪费", v2_desc: "主动提醒 + 菜谱引导，真正减少食材过期浪费",
+    v3_title: "全家可用", v3_desc: "多人共享数据，家庭食材管理不再是一个人的事",
+    cta_title: "现在，打开你的智能冰箱生活",
+    cta_sub: "立即在线体验 FreshSense，感受多端联动的食材管理",
+    cta_demo: "产品详情展示", cta_mobile: "手机端 APP 体验", cta_pad: "iPad 端屏幕体验",
+    cta_note: "课程设计项目 / Course Design Project",
+    footer_copy: "© 2026 鲜知 FreshSense · 课程设计项目 · 用心管理每一份鲜食",
+    doc_title: "鲜知 FreshSense - 管好鲜食，少点浪费",
+    doc_lang: "zh-CN"
+  },
+  en: {
+    brand: "FreshSense",
+    nav_features: "Features", nav_devices: "Devices", nav_value: "Why Us",
+    hero_tag: "Smart Fridge Food Management",
+    hero_title: "Manage Fresh Food, <span class='accent'>Less Waste</span>",
+    hero_sub: "A lightweight fridge food management app · Mobile / iPad / Fridge Screen, all in sync",
+    hero_try: "Open the Mobile App", hero_repo: "Open the iPad Screen",
+    chip_alert: "Milk expires in 2 days", chip_recipe: "Try a fresh salad tonight", chip_sync: "Synced",
+    features_tag: "Core Features", features_title: "Simpler Food Management",
+    features_sub: "Four core capabilities covering the full journey from storage to consumption",
+    f1_title: "Smart Expiry Alerts", f1_desc: "Tiered expiry tracking with proactive \"eat first\" alerts — no need to memorize dates",
+    f2_title: "Zone-based Inventory", f2_desc: "Inventory organized by fridge zones — see where everything is at a glance",
+    f3_title: "Recipe Suggestions", f3_desc: "Recipes built from expiring ingredients, guiding consumption and cutting waste",
+    f4_title: "Multi-device Sync", f4_desc: "Add on mobile, view on the big screen — real-time sync for the whole family",
+    devices_tag: "Multi-device", devices_title: "One Fridge, Three Ways In",
+    devices_sub: "Each device plays its role across every family scenario",
+    d1_title: "Mobile", d1_role: "Quick Input",
+    d1_desc: "Log groceries right after shopping, check anytime on the go",
+    d2_title: "iPad Screen", d2_role: "Recipes",
+    d2_desc: "Browse recipes and full inventory on a big screen — a kitchen guide while cooking",
+    d3_title: "Fridge Display", d3_role: "Open & See",
+    d3_desc: "See inventory the moment you open the fridge — what to grab, what to eat first",
+    value_tag: "Why FreshSense", value_title: "Why Choose FreshSense",
+    value_sub: "Three core values designed for real family scenarios",
+    v1_title: "Low Effort", v1_desc: "No new fridge required, nothing complex to learn — ready out of the box",
+    v2_title: "Less Waste", v2_desc: "Proactive alerts plus recipe guidance to truly reduce food waste",
+    v3_title: "For the Whole Family", v3_desc: "Shared data for everyone — family food management is no longer one person's job",
+    cta_title: "Open the Door to Smarter Fridge Living",
+    cta_sub: "Try FreshSense online now and feel seamless multi-device food management",
+    cta_demo: "Product Showcase", cta_mobile: "Try the Mobile App", cta_pad: "Try the iPad Screen",
+    cta_note: "Course Design Project",
+    footer_copy: "© 2026 FreshSense · Course Design Project · Care for every fresh bite",
+    doc_title: "FreshSense - Manage Fresh Food, Less Waste",
+    doc_lang: "en"
+  }
+};
+
+const LANG_KEY = "freshsense_lang";
+
+/* 应用指定语言到所有带 data-i18n 的元素 */
+function applyLang(lang) {
+  const dict = I18N[lang];
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.getAttribute("data-i18n");
+    if (dict[key] !== undefined) el.innerHTML = dict[key];
+  });
+  document.title = dict.doc_title;
+  document.documentElement.lang = dict.doc_lang;
+  document.getElementById("langBtn").textContent = lang === "zh" ? "EN" : "中";
+}
+
+/* 初始化：读取 localStorage 偏好，默认中文 */
+(function initLang() {
+  const saved = localStorage.getItem(LANG_KEY);
+  applyLang(saved === "en" ? "en" : "zh");
+})();
+
+/* 切换语言：淡出 → 替换文案 → 淡入，并记住偏好 */
+function toggleLang() {
+  const next = (localStorage.getItem(LANG_KEY) === "en") ? "zh" : "en";
+  document.body.classList.add("fade");
+  setTimeout(() => {
+    applyLang(next);
+    localStorage.setItem(LANG_KEY, next);
+    document.body.classList.remove("fade");
+  }, 280);
+}
+
+/* ================= 灯箱：图片 / 视频点击放大超清查看 ================= */
+const lightbox = document.getElementById("lightbox");
+const lightboxBody = document.getElementById("lightboxBody");
+
+function openLightbox(el) {
+  lightboxBody.innerHTML = "";
+  let node;
+  if (el.dataset.zoom === "video") {
+    /* 灯箱内重建带控制条的独立视频实例 */
+    node = document.createElement("video");
+    node.src = el.dataset.src;
+    node.poster = el.dataset.poster || "";
+    node.controls = true;
+    node.autoplay = true;
+    node.loop = true;
+    node.setAttribute("playsinline", "");
+  } else {
+    node = document.createElement("img");
+    node.src = el.dataset.src;
+    node.alt = el.dataset.alt || "";
+  }
+  lightboxBody.appendChild(node);
+  lightbox.classList.add("open");
+  document.body.style.overflow = "hidden";
+}
+
+function closeLightbox() {
+  lightbox.classList.remove("open");
+  lightboxBody.innerHTML = "";   /* 移除节点即停止播放 */
+  document.body.style.overflow = "";
+}
+
+/* 绑定所有可放大元素 */
+document.querySelectorAll("[data-zoom]").forEach(el => {
+  el.addEventListener("click", () => openLightbox(el));
+});
+/* 点击遮罩空白或关闭按钮关闭 */
+lightbox.addEventListener("click", e => {
+  if (e.target === lightbox || e.target.closest(".lb-close")) closeLightbox();
+});
+/* ESC 键关闭 */
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && lightbox.classList.contains("open")) closeLightbox();
+});
+</script>
+</body>
+</html>
