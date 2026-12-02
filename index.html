@@ -263,6 +263,8 @@ body { transition: opacity .28s ease; }
 }
 /* 临期提醒弹窗居中，单独调整取景位置 */
 .card-shot.shot-expiry img { object-position: center center; }
+/* 带手机外框的截图：轻微放大，用容器裁掉黑边，与无框截图统一 */
+.card-shot.no-frame img { transform: scale(1.06); }
 .card-body { flex: 1; min-width: 0; }
 .card .icon {
   width: 48px; height: 48px; border-radius: 14px;
@@ -383,6 +385,11 @@ body { transition: opacity .28s ease; }
   width: auto; height: auto;
   border-radius: 18px; background: var(--white);
   box-shadow: 0 30px 80px rgba(0,0,0,.45);
+}
+/* 灯箱大图同样去掉手机外框：裁掉直边黑框 + 大圆角清掉四角圆弧 */
+.lightbox-body img.lb-clip {
+  clip-path: inset(1.7% 3.3% 1.7% 3.3%);
+  border-radius: 48px;
 }
 .lb-close {
   position: absolute; top: 20px; right: 24px;
@@ -527,7 +534,7 @@ body { transition: opacity .28s ease; }
         </div>
       </div>
       <div class="card">
-        <div class="card-shot" data-zoom="img" data-src="assets/feature-zones.png" data-alt="按冰箱分区展示的库存清单">
+        <div class="card-shot no-frame" data-clip="1" data-zoom="img" data-src="assets/feature-zones.png" data-alt="按冰箱分区展示的库存清单">
           <img src="assets/feature-zones.png" alt="按冰箱分区展示的库存清单" loading="lazy" decoding="async">
         </div>
         <div class="card-body">
@@ -537,7 +544,7 @@ body { transition: opacity .28s ease; }
         </div>
       </div>
       <div class="card">
-        <div class="card-shot" data-zoom="img" data-src="assets/feature-recipes.png" data-alt="基于临期食材的今日食谱推荐">
+        <div class="card-shot no-frame" data-clip="1" data-zoom="img" data-src="assets/feature-recipes.png" data-alt="基于临期食材的今日食谱推荐">
           <img src="assets/feature-recipes.png" alt="基于临期食材的今日食谱推荐" loading="lazy" decoding="async">
         </div>
         <div class="card-body">
@@ -547,7 +554,7 @@ body { transition: opacity .28s ease; }
         </div>
       </div>
       <div class="card">
-        <div class="card-shot" data-zoom="img" data-src="assets/feature-sync.png" data-alt="冰箱屏连接状态与多端同步设置">
+        <div class="card-shot no-frame" data-clip="1" data-zoom="img" data-src="assets/feature-sync.png" data-alt="冰箱屏连接状态与多端同步设置">
           <img src="assets/feature-sync.png" alt="冰箱屏连接状态与多端同步设置" loading="lazy" decoding="async">
         </div>
         <div class="card-body">
@@ -796,6 +803,7 @@ function openLightbox(el) {
     node = document.createElement("img");
     node.src = el.dataset.src;
     node.alt = el.dataset.alt || "";
+    if (el.dataset.clip) node.classList.add("lb-clip");
   }
   lightboxBody.appendChild(node);
   lightbox.classList.add("open");
