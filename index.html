@@ -283,19 +283,16 @@ body { transition: opacity .28s ease; }
   transition: transform .25s ease, box-shadow .25s ease;
 }
 .device-card:hover { transform: translateY(-6px); box-shadow: var(--shadow-lg); }
+/* 三端真实场景照片 */
 .device-card .mock {
-  height: 170px; background: var(--primary-light);
-  display: flex; align-items: center; justify-content: center;
+  height: 220px; overflow: hidden; background: var(--primary-light);
 }
-.device-card .mock .frame {
-  border: 4px solid var(--text); border-radius: 16px;
-  background: var(--white); box-shadow: 0 6px 14px rgba(76,175,127,.15);
-  display: flex; flex-direction: column; align-items: center; justify-content: center;
-  font-size: 34px;
+.device-card .mock img {
+  display: block; width: 100%; height: 100%;
+  object-fit: cover; object-position: center;
+  transition: transform .35s ease;
 }
-.mock-mobile .frame { width: 74px; height: 130px; border-radius: 16px; }
-.mock-pad .frame { width: 150px; height: 112px; }
-.mock-fridge .frame { width: 190px; height: 112px; background: var(--mint-pale); }
+.device-card:hover .mock img { transform: scale(1.04); }
 .device-card .info { padding: 24px 26px 28px; }
 .device-card h3 { font-size: 17.5px; font-weight: 700; margin-bottom: 6px; }
 .device-card .role {
@@ -577,7 +574,9 @@ body { transition: opacity .28s ease; }
     </div>
     <div class="grid-3">
       <div class="device-card">
-        <div class="mock mock-mobile"><div class="frame">📱</div></div>
+        <div class="mock" data-zoom="img" data-src="assets/device-mobile.jpg" data-alt="手持手机使用鲜知 APP 查看食材清单">
+          <img src="assets/device-mobile.jpg" alt="手持手机使用鲜知 APP 查看食材清单" loading="lazy" decoding="async">
+        </div>
         <div class="info">
           <h3 data-i18n="d1_title">手机 Mobile</h3>
           <span class="role" data-i18n="d1_role">随时录入</span>
@@ -585,7 +584,9 @@ body { transition: opacity .28s ease; }
         </div>
       </div>
       <div class="device-card">
-        <div class="mock mock-pad"><div class="frame">🖥️</div></div>
+        <div class="mock" data-zoom="img" data-src="assets/device-ipad.jpg" data-alt="手持 iPad 浏览冰箱库存大屏界面">
+          <img src="assets/device-ipad.jpg" alt="手持 iPad 浏览冰箱库存大屏界面" loading="lazy" decoding="async">
+        </div>
         <div class="info">
           <h3 data-i18n="d2_title">iPad 大屏</h3>
           <span class="role" data-i18n="d2_role">看菜谱</span>
@@ -593,7 +594,9 @@ body { transition: opacity .28s ease; }
         </div>
       </div>
       <div class="device-card">
-        <div class="mock mock-fridge"><div class="frame">🧊</div></div>
+        <div class="mock" data-zoom="img" data-src="assets/device-fridge.jpg" data-alt="iPad 磁吸在冰箱门上显示食材管理大屏">
+          <img src="assets/device-fridge.jpg" alt="iPad 磁吸在冰箱门上显示食材管理大屏" loading="lazy" decoding="async">
+        </div>
         <div class="info">
           <h3 data-i18n="d3_title">冰箱显示屏</h3>
           <span class="role" data-i18n="d3_role">开门即见</span>
